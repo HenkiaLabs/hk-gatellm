@@ -86,8 +86,10 @@ All enterprise imports in the remaining code are already wrapped in
   so unset keeps stock behavior.
 - `litellm/deploy/docker/Dockerfile`: a `NEXT_PUBLIC_HENKIA_SSO_LOGIN_PATH` build
   arg passed into the UI build (empty by default).
-- `pyproject.toml`: a `henkia-sso` optional extra (`henkia-sso-kit`) and its
-  `[tool.uv.sources]` git entry (private HenkiaLabs repo).
+
+The private `henkia_sso_kit` is intentionally kept out of `pyproject.toml` and the
+base lock, so a stock build never fetches the private repo. Install it out of band
+where the native login is enabled (see `litellm/henkia/sso/README.md`).
 
 ## New files (no conflicts)
 - `litellm/henkia/` - branding assets, fonts, scripts, this manifest, `BRAND.md`,

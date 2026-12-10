@@ -61,15 +61,21 @@ a flat `roles` claim from the operator's groups or client roles.
 
 The native login code lives under `litellm/henkia/auth/` (settings, role mapping,
 user provisioning, the router, and the startup mount). It depends on the private
-`henkia_sso_kit` package (optional extra `henkia-sso`, see the repo `pyproject.toml`).
+`henkia_sso_kit` package, installed out of band (see Setup), not from the base lock.
 
 ## Setup (native dashboard login)
 
 1. On the henkia_sso side, declare the `henkia-gatellm` confidential client with the
    redirect URI `<PUBLIC_URL>/henkia/sso/callback`, the groups, and a mapper that emits
    a `roles` claim (see `keycloak/henkia-gatellm-client.md`). Apply it.
-2. Install the SSO kit into the gateway image: `uv sync --extra henkia-sso` (or set the
-   `INSTALL_HENKIA_SSO` build arg in the Docker build).
+2. Install the SSO kit into the gateway environment, pinned to a specific commit (it is
+   a private package, not on PyPI, and is kept out of the base lock so a stock build never
+   needs the private repo):
+   ```bash
+   uv pip install "git+https://github.com/HenkiaLabs/henkia_sso@e4d1d10ec6aee5744883629deb6ec20556d20090#subdirectory=packages/sso-python"
+   ```
+   The mount is a no-op when the kit is absent, so this step is only needed where the
+   native login is enabled.
 3. Set the `HENKIA_SSO_*` env from `gateway/henkia-sso.env.example` (at least ISSUER,
    CLIENT_ID, CLIENT_SECRET, PUBLIC_URL, COOKIE_KEY). The router mounts automatically at
    startup when these are present.
