@@ -1,0 +1,13 @@
+# Henkia GateLLM proxy config: secure defaults for the SSO-first deployment.
+#
+# Models and virtual keys live in the database (STORE_MODEL_IN_DB=True), so this
+# file carries only general_settings. It is mounted by
+# litellm/deploy/compose/docker-compose.henkia-sso.yml.
+general_settings:
+  # The company SSO is the dashboard's only front door. This turns off the
+  # UI_USERNAME/UI_PASSWORD and master-key form login, and with it the Admin UI's
+  # "Environment-credential login is enabled" warning. The master key still
+  # authenticates over the API (Authorization: Bearer <master key>), so an admin is
+  # never locked out of administering the proxy. To restore form login, remove this
+  # line and restart the proxy.
+  disable_env_credential_login: true

@@ -109,8 +109,12 @@ where the native login is enabled (see `litellm/henkia/sso/README.md`).
 - `tests/unit/henkia/auth/` - unit tests for the role mapping and settings.
 - `litellm/ui/litellm-dashboard/src/henkia/brand.ts` - UI brand constants.
 - `litellm/deploy/compose/docker-compose.henkia-sso.yml` - compose overlay that
-  builds the dashboard with the SSO login path and joins the gateway to the hk-sso
-  network, kept separate from the upstream-tracked base compose file.
+  builds the dashboard with the SSO login path, mounts the Henkia gateway config,
+  and joins the gateway to the hk-sso network, kept separate from the
+  upstream-tracked base compose file.
+- `litellm/henkia/config/gateway.yaml` - proxy `general_settings` for the SSO-first
+  deployment. Sets `disable_env_credential_login: true` so the company SSO is the
+  dashboard's only login (the master key still authenticates over the API).
 - `litellm/henkia/vendor/` - drop zone for vendored private wheels (`README.md`
   tracked, `*.whl` git-ignored). The Dockerfile installs `henkia_sso_kit` from here.
 - root `NOTICE` - attribution and licensing.

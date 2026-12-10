@@ -14,6 +14,10 @@ services:
     build:
       args:
         NEXT_PUBLIC_HENKIA_SSO_LOGIN_PATH: /henkia/sso/login
+    # Run the proxy with Henkia's secure defaults (SSO is the only dashboard login).
+    command: ["--config", "/app/henkia-gateway.yaml"]
+    volumes:
+      - ../../henkia/config/gateway.yaml:/app/henkia-gateway.yaml:ro
     networks:
       - default
       - henkia-sso
