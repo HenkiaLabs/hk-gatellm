@@ -57,6 +57,11 @@ Protocol mappers on the client:
    `user_roles_jwt_field: litellm_role`, mapping operator/viewer.
 4. Optional: a mapper that emits `litellm_teams` (list of team ids) if you scope
    users to gateway teams.
+5. For the native interactive login only: a Group Membership mapper -> token claim
+   `roles` (full group path on), so the id token carries `/henkia-gatellm/admin` and
+   the like. The native login reads the `roles` claim and matches each value by its
+   last path segment against admin, operator, and viewer. The `litellm_role` claim
+   above is for the JWT API path and is not read by the native login.
 
 The exact claim the gateway reads (`scope` vs `roles` vs a custom claim) is
 confirmed against a real token during the live test in ../README.md, by decoding a
