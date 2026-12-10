@@ -1,9 +1,19 @@
 # Henkia GateLLM customization manifest
 
 This fork turns upstream LiteLLM into **Henkia GateLLM**: the OSS (MIT) subset
-only, rebranded for Henkia. It is built to keep absorbing community updates from
-upstream with minimal conflict. This file is the single source of truth for
-**what we changed and how to re-apply it after a merge**.
+only, rebranded for Henkia. This file is the single source of truth for **what we
+changed and how to re-check it if we ever pull a specific upstream version**.
+
+## Direction (decided 2026-12-10): diverge, do not track upstream
+
+The app carries many internal `litellm` references, so fully rebranding while
+staying mergeable with upstream is too costly to be worth it. We stop tracking
+upstream features and customize freely for Henkia instead. Prefer the clean Henkia
+solution over the merge-friendly one. We do not promise to absorb new upstream
+releases, we keep upgrade notes here so that a future, deliberate upgrade to a
+named upstream version can re-check each item by hand. The isolation discipline
+below still holds: new code lives under `litellm/henkia/` wherever it can, which
+keeps the surface small and these notes short, whether or not we ever merge again.
 
 ## Design principle: isolate the customization
 
