@@ -8,6 +8,7 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { useHealthReadinessDetails } from "@/app/(dashboard)/hooks/healthReadiness/useHealthReadinessDetails";
 import { getProxyBaseUrl } from "@/components/networking";
 import { Badge } from "@/components/ui/badge";
+import { HENKIA_BRAND_NAME } from "@/henkia/brand";
 import { Button } from "@/components/ui/button";
 import { SidebarHeader, useSidebar } from "@/components/ui/sidebar";
 import { uiHref } from "@/utils/uiHref";
@@ -55,7 +56,7 @@ function SidebarLogo({
 export function SidebarBrand({
   accessToken,
   homeHref = uiHref(""),
-  homeLabel = "LiteLLM home",
+  homeLabel = `${HENKIA_BRAND_NAME} home`,
 }: {
   accessToken: string | null;
   homeHref?: string;

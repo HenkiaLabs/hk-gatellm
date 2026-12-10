@@ -1399,17 +1399,13 @@ ui_message += "\n\n💸 [```LiteLLM Model Cost Map```](https://models.litellm.ai
 
 ui_message += f"\n\n🔎 [```LiteLLM Model Hub```]({model_hub_link}). See available models on the proxy. [**Docs**](https://docs.litellm.ai/docs/proxy/ai_hub)"
 
-### CUSTOM BRANDING [ENTERPRISE FEATURE] ###
-title: Final = os.getenv("DOCS_TITLE", "LiteLLM API") if premium_user else "LiteLLM API"
+### HENKIA BRANDING ###
+title: Final = os.getenv("DOCS_TITLE", "Henkia GateLLM API")
 
 _title: Final = title
-_description: Final = (
-    os.getenv(
-        "DOCS_DESCRIPTION",
-        f"Enterprise Edition \n\nProxy Server to call 100+ LLMs in the OpenAI format.\n\n{ui_message}",
-    )
-    if premium_user
-    else f"Proxy Server to call 100+ LLMs in the OpenAI format.\n\n{ui_message}"
+_description: Final = os.getenv(
+    "DOCS_DESCRIPTION",
+    f"Henkia GateLLM - Proxy Server to call 100+ LLMs in the OpenAI format.\n\n{ui_message}",
 )
 
 

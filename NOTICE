@@ -1,0 +1,40 @@
+Henkia GateLLM
+==============
+
+Henkia GateLLM is a customized distribution of LiteLLM, maintained by Henkia
+(HenkiaLabs) for internal use. It is based on the open-source LiteLLM project.
+
+Upstream project
+----------------
+LiteLLM - https://github.com/BerriAI/litellm
+Copyright (c) 2023 Berri AI
+Licensed under the MIT License. The full MIT license text is kept intact in the
+root LICENSE file, as the license requires.
+
+This distribution is not affiliated with, sponsored by, or endorsed by Berri AI.
+"LiteLLM" is a name of the upstream project and is used here only to refer to it.
+
+Modifications by Henkia
+-----------------------
+Copyright (c) 2026 Henkia (HenkiaLabs)
+Henkia's modifications to the MIT-licensed portions of LiteLLM are released under
+the same MIT License. Modifications include:
+  - Removal of the commercially licensed enterprise components (the former
+    litellm/enterprise/ directory), so this distribution ships only the
+    MIT-licensed open-source code. See the root LICENSE for the terms that
+    applied to that directory upstream.
+  - Henkia branding (product name "Henkia GateLLM", logos, favicon, color
+    palette). See litellm/henkia/ for the branding assets and the customization
+    manifest.
+
+Bundled fonts
+-------------
+The Sora and Darker Grotesque font families (litellm/henkia/branding/fonts/) are
+licensed under the SIL Open Font License, Version 1.1. Each family ships with its
+OFL.txt license file.
+
+Trademarks and logos
+--------------------
+The Henkia name, logos, and brand assets under litellm/henkia/branding/ are the
+property of Henkia and are not covered by the MIT License. They may not be used
+except by Henkia or with Henkia's permission.
