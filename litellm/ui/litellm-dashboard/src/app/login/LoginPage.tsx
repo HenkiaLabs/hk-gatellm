@@ -24,6 +24,7 @@ import { clearTokenCookies, getCookieFromDocument } from "@/utils/cookieUtils";
 import { isJwtExpired } from "@/utils/jwtUtils";
 import { consumeReturnUrl, getLoginUrl, getReturnUrl, isValidReturnUrl } from "@/utils/returnUrlUtils";
 import { navigateToUiPage } from "@/utils/uiNavigation";
+import { henkiaSsoRedirectUrl, loginAlertMessage } from "@/app/login/henkiaSso"; /* henkia */
 import { CircleAlert, Info, TriangleAlert, X } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
@@ -99,6 +100,7 @@ function LoginPageContent() {
   const loginMutation = useLogin();
   const { workers, selectWorker } = useWorker();
   const [selectedWorkerId, setSelectedWorkerId] = useState<string | null>(null);
+  const [henkiaSsoError, setHenkiaSsoError] = useState<string | null>(null); /* henkia */
   const workerFieldId = useId();
   const form = useZodForm(loginSchema, { defaultValues: { username: "", password: "" } });
 
@@ -109,6 +111,7 @@ function LoginPageContent() {
     if (workerParam) {
       setSelectedWorkerId(workerParam);
     }
+    setHenkiaSsoError(params.get("sso_error")); /* henkia */
   }, []);
 
   useEffect(() => {
@@ -158,6 +161,13 @@ function LoginPageContent() {
       return;
     }
 
+    /* henkia: company SSO is the front door for the Henkia build. */
+    const henkiaRedirect = henkiaSsoRedirectUrl(params);
+    if (henkiaRedirect) {
+      window.location.assign(henkiaRedirect);
+      return;
+    }
+
     if (uiConfig && uiConfig.auto_redirect_to_sso) {
       // For SSO, pass the return URL to the SSO endpoint
       const returnUrl = getReturnUrl();
@@ -204,6 +214,7 @@ function LoginPageContent() {
   };
 
   const error = loginMutation.error instanceof Error ? loginMutation.error.message : null;
+  const alertMessage = loginAlertMessage(error, henkiaSsoError, t("login.form.sso")); /* henkia */
   const isLoginLoading = loginMutation.isPending;
 
   if (isConfigLoading || isLoading) {
@@ -277,10 +288,11 @@ function LoginPageContent() {
                 </Alert>
               )}
 
-              {error && (
+              {/* henkia: reuse the one error Alert for login errors and SSO sign-in failures alike */}
+              {alertMessage && (
                 <Alert variant="error">
                   <CircleAlert />
-                  <AlertTitle>{error}</AlertTitle>
+                  <AlertTitle>{alertMessage}</AlertTitle>
                 </Alert>
               )}
 

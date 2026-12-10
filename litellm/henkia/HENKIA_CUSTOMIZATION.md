@@ -1,9 +1,19 @@
 # Henkia GateLLM customization manifest
 
 This fork turns upstream LiteLLM into **Henkia GateLLM**: the OSS (MIT) subset
-only, rebranded for Henkia. It is built to keep absorbing community updates from
-upstream with minimal conflict. This file is the single source of truth for
-**what we changed and how to re-apply it after a merge**.
+only, rebranded for Henkia. This file is the single source of truth for **what we
+changed and how to re-check it if we ever pull a specific upstream version**.
+
+## Direction (decided 2026-12-10): diverge, do not track upstream
+
+The app carries many internal `litellm` references, so fully rebranding while
+staying mergeable with upstream is too costly to be worth it. We stop tracking
+upstream features and customize freely for Henkia instead. Prefer the clean Henkia
+solution over the merge-friendly one. We do not promise to absorb new upstream
+releases, we keep upgrade notes here so that a future, deliberate upgrade to a
+named upstream version can re-check each item by hand. The isolation discipline
+below still holds: new code lives under `litellm/henkia/` wherever it can, which
+keeps the surface small and these notes short, whether or not we ever merge again.
 
 ## Design principle: isolate the customization
 
@@ -77,9 +87,44 @@ All enterprise imports in the remaining code are already wrapped in
 - `litellm/proxy/proxy_server.py`: FastAPI docs `title`/`description` default to
   "Henkia GateLLM" (the old defaults were gated behind the removed enterprise
   license, so this also drops that dead gate).
+- `litellm/proxy/proxy_server.py`: one `# henkia` block after the router includes
+  calls `register_henkia_sso(app)` to mount the native SSO login. Inert unless
+  `HENKIA_SSO_*` is set and `henkia_sso_kit` is installed.
+- `litellm/ui/litellm-dashboard/src/app/login/LoginPage.tsx`: `# henkia`-marked
+  edits send an unauthenticated visitor to the company SSO (via `henkiaSso.ts`) and
+  surface an `sso_error` bounce-back. Gated by `NEXT_PUBLIC_HENKIA_SSO_LOGIN_PATH`,
+  so unset keeps stock behavior.
+- `litellm/deploy/docker/Dockerfile`: a `NEXT_PUBLIC_HENKIA_SSO_LOGIN_PATH` build
+  arg passed into the UI build (empty by default), and a step that installs the
+  vendored `henkia_sso_kit` wheel plus `joserfc` only when the wheel is present in
+  `litellm/henkia/vendor/`, so the stock build is unchanged when it is absent.
+
+The private `henkia_sso_kit` is intentionally kept out of `pyproject.toml` and the
+base lock, so a stock build never fetches the private repo. Install it out of band
+where the native login is enabled (see `litellm/henkia/sso/README.md`).
 
 ## New files (no conflicts)
 - `litellm/henkia/` - branding assets, fonts, scripts, this manifest, `BRAND.md`,
   `config/henkia.env.example`.
+- `litellm/henkia/sso/` - Henkia SSO (Keycloak) integration docs, config, and the
+  Keycloak client/mapper spec, the optional dashboard edge proxy (oauth2-proxy), and
+  a local JWT test harness. See `litellm/henkia/sso/README.md`. It does not use or
+  modify LiteLLM's enterprise-gated `/sso/*` login.
+- `litellm/henkia/auth/` - the native interactive SSO login code: settings, role
+  mapping, user provisioning, the FastAPI router (`/henkia/sso/login|callback|logout`),
+  and the startup mount. Builds on MIT primitives (`encode_ui_session_jwt`,
+  `generate_key_helper_fn`) and the private `henkia_sso_kit`.
+- `litellm/ui/litellm-dashboard/src/app/login/henkiaSso.ts` (+ `henkiaSso.test.ts`) -
+  the dashboard's SSO redirect and error-message logic, extracted for unit testing.
+- `tests/unit/henkia/auth/` - unit tests for the role mapping and settings.
 - `litellm/ui/litellm-dashboard/src/henkia/brand.ts` - UI brand constants.
+- `litellm/deploy/compose/docker-compose.henkia-sso.yml` - compose overlay that
+  builds the dashboard with the SSO login path, mounts the Henkia gateway config,
+  and joins the gateway to the hk-sso network, kept separate from the
+  upstream-tracked base compose file.
+- `litellm/henkia/config/gateway.yaml` - proxy `general_settings` for the SSO-first
+  deployment. Sets `disable_env_credential_login: true` so the company SSO is the
+  dashboard's only login (the master key still authenticates over the API).
+- `litellm/henkia/vendor/` - drop zone for vendored private wheels (`README.md`
+  tracked, `*.whl` git-ignored). The Dockerfile installs `henkia_sso_kit` from here.
 - root `NOTICE` - attribution and licensing.

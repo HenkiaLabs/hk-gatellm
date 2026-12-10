@@ -73,6 +73,11 @@ COPY litellm/ui/litellm-dashboard/package.json litellm/ui/litellm-dashboard/pack
 RUN --mount=type=cache,target=/root/.npm npm ci --prefer-offline
 
 COPY litellm/ui/litellm-dashboard/ ./
+# henkia: point the dashboard login at the company SSO. Empty = stock login. Set to
+# /henkia/sso/login to make the company's Keycloak the front door (needs the gateway
+# configured with HENKIA_SSO_* and henkia_sso_kit installed, see litellm/henkia/sso/README.md).
+ARG NEXT_PUBLIC_HENKIA_SSO_LOGIN_PATH=""
+ENV NEXT_PUBLIC_HENKIA_SSO_LOGIN_PATH=${NEXT_PUBLIC_HENKIA_SSO_LOGIN_PATH}
 RUN npm run build
 
 # Builder stage
@@ -208,6 +213,17 @@ RUN uv sync --frozen --no-install-package litellm-proxy --no-default-groups --no
     --python python3.13
 
 FROM builder-app-${FLAVOR} AS builder
+
+# henkia: install the private SSO kit when its wheel has been vendored into the
+# build context (litellm/henkia/vendor/README.md). Absent, this is a no-op and the
+# stock image builds unchanged. Installed with --no-deps so the pinned litellm
+# dependency set is left intact; only joserfc, which litellm does not ship, is added.
+COPY litellm/henkia/vendor/ /tmp/henkia-vendor/
+RUN if ls /tmp/henkia-vendor/henkia_sso_kit-*.whl >/dev/null 2>&1; then \
+        uv pip install --python /app/.venv/bin/python --no-deps /tmp/henkia-vendor/henkia_sso_kit-*.whl && \
+        uv pip install --python /app/.venv/bin/python joserfc; \
+    fi
+
 RUN cp -r litellm/runtime "$(.venv/bin/python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')/litellm/"
 
 RUN HOME=/opt/prisma XDG_CACHE_HOME=/opt/prisma/.cache PRISMA_BINARY_CACHE_DIR=/opt/prisma/binaries \

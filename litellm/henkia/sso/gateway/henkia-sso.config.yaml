@@ -1,0 +1,40 @@
+# Henkia SSO integration for the gateway, via the OSS JWT auth path.
+#
+# This validates access tokens issued by Henkia SSO's Keycloak (realm `henkia`)
+# against the realm JWKS and maps Keycloak group membership to gateway roles. It
+# uses only MIT/OSS features (general_settings.enable_jwt_auth); it does NOT use
+# LiteLLM's enterprise-gated /sso/* UI login.
+#
+# Merge this block into your proxy config (for example dev_config.yaml), or load
+# it alongside. Secrets are never inlined here, they come from the environment
+# (see henkia-sso.env.example).
+
+general_settings:
+  enable_jwt_auth: true
+  litellm_jwtauth:
+    # Which Keycloak issuers to trust, each validated against its own JWKS.
+    issuers:
+      - issuer: os.environ/HENKIA_SSO_ISSUER            # e.g. https://sso.henkia.com/realms/henkia
+        jwks_url: os.environ/HENKIA_SSO_JWKS_URL        # <issuer>/protocol/openid-connect/certs
+        audience: os.environ/HENKIA_SSO_AUDIENCE        # the gateway client id, e.g. henkia-gatellm
+
+    # Identity mapping (Keycloak standard claims).
+    user_id_jwt_field: "preferred_username"
+    user_email_jwt_field: "email"
+
+    # Role mapping. admin -> proxy_admin is granted when the token carries the
+    # admin scope below. operator/viewer come from a per-user role claim that
+    # Keycloak emits from group membership (see ../keycloak/henkia-gatellm-client.md):
+    #   /henkia-gatellm/admin    -> scope "litellm_proxy_admin"  -> proxy_admin
+    #   /henkia-gatellm/operator -> litellm_role "internal_user"
+    #   /henkia-gatellm/viewer   -> litellm_role "internal_user_viewer"
+    admin_jwt_scope: "litellm_proxy_admin"
+    user_roles_jwt_field: "litellm_role"
+
+    # Optional team scoping. Keycloak can emit a list of team ids the user belongs
+    # to; everyone without one lands in the default team.
+    team_ids_jwt_field: "litellm_teams"
+    team_id_default: os.environ/HENKIA_SSO_DEFAULT_TEAM_ID
+
+    # Cache the realm JWKS so every request does not hit Keycloak.
+    public_key_ttl: 600
