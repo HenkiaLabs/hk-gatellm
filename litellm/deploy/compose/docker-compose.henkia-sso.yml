@@ -1,0 +1,24 @@
+# henkia: overlay that turns the native SSO login on for a local deploy against hk-sso.
+#
+#   docker compose --env-file .env \
+#     -f litellm/deploy/compose/docker-compose.yml \
+#     -f litellm/deploy/compose/docker-compose.henkia-sso.yml up -d --build
+#
+# It builds the dashboard with the SSO login path baked in, and joins the gateway to the hk-sso
+# network so it reaches Keycloak server-to-server at http://keycloak:8080. The HENKIA_SSO_* values
+# come from the checkout-root .env through the base file's env_file, and the kit must be vendored
+# into the image first (see litellm/henkia/vendor/README.md). Keep it separate from the base file,
+# which tracks upstream.
+services:
+  litellm:
+    build:
+      args:
+        NEXT_PUBLIC_HENKIA_SSO_LOGIN_PATH: /henkia/sso/login
+    networks:
+      - default
+      - henkia-sso
+
+networks:
+  henkia-sso:
+    name: henkia-sso_default
+    external: true

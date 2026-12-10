@@ -85,7 +85,9 @@ All enterprise imports in the remaining code are already wrapped in
   surface an `sso_error` bounce-back. Gated by `NEXT_PUBLIC_HENKIA_SSO_LOGIN_PATH`,
   so unset keeps stock behavior.
 - `litellm/deploy/docker/Dockerfile`: a `NEXT_PUBLIC_HENKIA_SSO_LOGIN_PATH` build
-  arg passed into the UI build (empty by default).
+  arg passed into the UI build (empty by default), and a step that installs the
+  vendored `henkia_sso_kit` wheel plus `joserfc` only when the wheel is present in
+  `litellm/henkia/vendor/`, so the stock build is unchanged when it is absent.
 
 The private `henkia_sso_kit` is intentionally kept out of `pyproject.toml` and the
 base lock, so a stock build never fetches the private repo. Install it out of band
@@ -106,4 +108,9 @@ where the native login is enabled (see `litellm/henkia/sso/README.md`).
   the dashboard's SSO redirect and error-message logic, extracted for unit testing.
 - `tests/unit/henkia/auth/` - unit tests for the role mapping and settings.
 - `litellm/ui/litellm-dashboard/src/henkia/brand.ts` - UI brand constants.
+- `litellm/deploy/compose/docker-compose.henkia-sso.yml` - compose overlay that
+  builds the dashboard with the SSO login path and joins the gateway to the hk-sso
+  network, kept separate from the upstream-tracked base compose file.
+- `litellm/henkia/vendor/` - drop zone for vendored private wheels (`README.md`
+  tracked, `*.whl` git-ignored). The Dockerfile installs `henkia_sso_kit` from here.
 - root `NOTICE` - attribution and licensing.
