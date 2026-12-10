@@ -94,7 +94,7 @@ class _HenkiaSsoRoutes:
             return _Unavailable(type(unavailable).__name__)
         return _Authenticated(user=user, return_to=pending.return_to)
 
-    async def _complete(self, request: Request, authenticated: _Authenticated) -> Response:
+    async def _complete(self, authenticated: _Authenticated) -> Response:
         from litellm.proxy.proxy_server import general_settings, master_key, premium_user
 
         user: Final = authenticated.user
@@ -111,6 +111,8 @@ class _HenkiaSsoRoutes:
         response: Final = RedirectResponse(
             f"{self._kit.public_url}{authenticated.return_to}", status_code=303, headers=_NO_STORE
         )
+        # The dashboard reads this cookie via document.cookie to set its Authorization header, so it
+        # cannot be HttpOnly; this matches the gateway's own set_session_token_cookie for every path.
         response.set_cookie(
             key=_UI_SESSION_COOKIE,
             value=jwt_token,
@@ -154,9 +156,9 @@ class _HenkiaSsoRoutes:
                 verbose_proxy_logger.warning("Henkia SSO callback refused: %s", reason)
                 return self._error_redirect("sign_in_failed", clear_pending=True)
             case _Authenticated():
-                return await self._complete(request, outcome)
+                return await self._complete(outcome)
 
-    async def logout(self) -> Response:
+    def logout(self) -> Response:
         from litellm.proxy.utils import get_server_root_path
 
         response: Final = JSONResponse(

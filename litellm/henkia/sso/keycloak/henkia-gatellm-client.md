@@ -14,8 +14,11 @@ its mappers must contain.
 - Standard flow enabled, with the edge proxy callback as a valid redirect URI:
   - local: `http://localhost:4180/oauth2/callback`
   - prod:  `https://gateway.henkia.com/oauth2/callback`
-- The gateway backend itself validates tokens only, so it needs no client secret,
-  just the realm JWKS.
+- The gateway backend itself validates tokens only for the JWT API path, so there it
+  needs no client secret, just the realm JWKS.
+- For the native interactive dashboard login the gateway runs the code exchange itself,
+  so it also needs the client secret (`HENKIA_SSO_CLIENT_SECRET`) and one more redirect
+  URI, `<HENKIA_SSO_PUBLIC_URL>/henkia/sso/callback`.
 
 In `apps.tf` terms this is the same shape as the other apps: a public URL
 (`OS_PUBLIC_URL` = the edge proxy URL), a backchannel URL, and an OIDC client
