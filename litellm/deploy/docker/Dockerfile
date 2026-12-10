@@ -73,6 +73,11 @@ COPY litellm/ui/litellm-dashboard/package.json litellm/ui/litellm-dashboard/pack
 RUN --mount=type=cache,target=/root/.npm npm ci --prefer-offline
 
 COPY litellm/ui/litellm-dashboard/ ./
+# henkia: point the dashboard login at the company SSO. Empty = stock login. Set to
+# /henkia/sso/login to make the company's Keycloak the front door (needs the gateway
+# configured with HENKIA_SSO_* and the henkia-sso extra installed, see litellm/henkia/sso/README.md).
+ARG NEXT_PUBLIC_HENKIA_SSO_LOGIN_PATH=""
+ENV NEXT_PUBLIC_HENKIA_SSO_LOGIN_PATH=${NEXT_PUBLIC_HENKIA_SSO_LOGIN_PATH}
 RUN npm run build
 
 # Builder stage

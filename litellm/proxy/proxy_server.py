@@ -23824,6 +23824,11 @@ app.include_router(agent_skills_discovery_router)
 # Eager: /models/{name}:method overlaps with the OpenAI /models endpoint.
 app.include_router(google_router)
 
+# henkia: mount Henkia's interactive SSO login (company Keycloak). Inert unless HENKIA_SSO_* is set.
+from litellm.henkia.auth.mount import register_henkia_sso
+
+register_henkia_sso(app)
+
 attach_lazy_features(app)
 app.router.routes = hot_routes_first(app.router.routes)
 app.add_middleware(

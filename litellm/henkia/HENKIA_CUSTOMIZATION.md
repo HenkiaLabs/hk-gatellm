@@ -77,13 +77,31 @@ All enterprise imports in the remaining code are already wrapped in
 - `litellm/proxy/proxy_server.py`: FastAPI docs `title`/`description` default to
   "Henkia GateLLM" (the old defaults were gated behind the removed enterprise
   license, so this also drops that dead gate).
+- `litellm/proxy/proxy_server.py`: one `# henkia` block after the router includes
+  calls `register_henkia_sso(app)` to mount the native SSO login. Inert unless
+  `HENKIA_SSO_*` is set and `henkia_sso_kit` is installed.
+- `litellm/ui/litellm-dashboard/src/app/login/LoginPage.tsx`: `# henkia`-marked
+  edits send an unauthenticated visitor to the company SSO (via `henkiaSso.ts`) and
+  surface an `sso_error` bounce-back. Gated by `NEXT_PUBLIC_HENKIA_SSO_LOGIN_PATH`,
+  so unset keeps stock behavior.
+- `litellm/deploy/docker/Dockerfile`: a `NEXT_PUBLIC_HENKIA_SSO_LOGIN_PATH` build
+  arg passed into the UI build (empty by default).
+- `pyproject.toml`: a `henkia-sso` optional extra (`henkia-sso-kit`) and its
+  `[tool.uv.sources]` git entry (private HenkiaLabs repo).
 
 ## New files (no conflicts)
 - `litellm/henkia/` - branding assets, fonts, scripts, this manifest, `BRAND.md`,
   `config/henkia.env.example`.
-- `litellm/henkia/sso/` - Henkia SSO (Keycloak) integration over the OSS JWT auth
-  path: gateway config and env, the Keycloak client/mapper spec, the dashboard edge
-  proxy (oauth2-proxy), and a local JWT test harness. See `litellm/henkia/sso/README.md`.
-  It does not use or modify LiteLLM's enterprise-gated `/sso/*` login.
+- `litellm/henkia/sso/` - Henkia SSO (Keycloak) integration docs, config, and the
+  Keycloak client/mapper spec, the optional dashboard edge proxy (oauth2-proxy), and
+  a local JWT test harness. See `litellm/henkia/sso/README.md`. It does not use or
+  modify LiteLLM's enterprise-gated `/sso/*` login.
+- `litellm/henkia/auth/` - the native interactive SSO login code: settings, role
+  mapping, user provisioning, the FastAPI router (`/henkia/sso/login|callback|logout`),
+  and the startup mount. Builds on MIT primitives (`encode_ui_session_jwt`,
+  `generate_key_helper_fn`) and the private `henkia_sso_kit`.
+- `litellm/ui/litellm-dashboard/src/app/login/henkiaSso.ts` (+ `henkiaSso.test.ts`) -
+  the dashboard's SSO redirect and error-message logic, extracted for unit testing.
+- `tests/unit/henkia/auth/` - unit tests for the role mapping and settings.
 - `litellm/ui/litellm-dashboard/src/henkia/brand.ts` - UI brand constants.
 - root `NOTICE` - attribution and licensing.

@@ -210,6 +210,10 @@ proxy-runtime = [
     "llm-sandbox>=0.3.39,<1.0",
     "detect-secrets>=1.5.0,<2.0",
 ]
+# henkia: the private SSO kit powering the native interactive dashboard login
+# (litellm/henkia/auth/). Optional so the base build never needs the private
+# repo; the mount is a no-op when it is absent. See litellm/henkia/sso/README.md.
+henkia-sso = ["henkia-sso-kit>=0.1.0,<1.0"]
 
 [project.scripts]
 litellm = "litellm_cli.main:proxy_server"
@@ -444,6 +448,8 @@ brotli = "2026-10-22T14:01:00Z"
 [tool.uv.sources]
 litellm-proxy = { workspace = true }
 litellm-proxy-extras = { workspace = true }
+# henkia: the SSO kit ships from the private HenkiaLabs repo, not PyPI.
+henkia-sso-kit = { git = "https://github.com/HenkiaLabs/henkia_sso", tag = "sso-python-v0.1.0", subdirectory = "packages/sso-python" }
 
 [tool.uv.workspace]
 members = ["litellm/proxy-extras", "litellm/packaging/litellm-proxy"]
