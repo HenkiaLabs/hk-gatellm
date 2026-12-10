@@ -81,5 +81,9 @@ All enterprise imports in the remaining code are already wrapped in
 ## New files (no conflicts)
 - `litellm/henkia/` - branding assets, fonts, scripts, this manifest, `BRAND.md`,
   `config/henkia.env.example`.
+- `litellm/henkia/sso/` - Henkia SSO (Keycloak) integration over the OSS JWT auth
+  path: gateway config and env, the Keycloak client/mapper spec, the dashboard edge
+  proxy (oauth2-proxy), and a local JWT test harness. See `litellm/henkia/sso/README.md`.
+  It does not use or modify LiteLLM's enterprise-gated `/sso/*` login.
 - `litellm/ui/litellm-dashboard/src/henkia/brand.ts` - UI brand constants.
 - root `NOTICE` - attribution and licensing.
